@@ -1,148 +1,261 @@
--- ajout du package pour le thème catppuccin et le définir par défaut
+-- Configuration Neovim (>= 0.12) : base perso + outils Epitech
+vim.g.mapleader = ' '
+
+-- Plugins ------------------------------------------------------------------
 vim.pack.add {
-	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
-	--ajout du pluggin lualine
-	{ src = "https://github.com/nvim-lualine/lualine.nvim" },
-	{ src = "https://github.com/folke/snacks.nvim" },
-	--ajout du pluggin treesitter pour parser le code Rust
-	{ src = 'https://github.com/nvim-treesitter/nvim-treesitter' },
-	--ajout du pluggin tiny-install-diagnostic pour afficher les messages d'erreurs rust correctement
-	{ src = 'https://github.com/rachartier/tiny-inline-diagnostic.nvim' },
-	--ajout du pluggin pour le LSP(Language Server Protocol)
-	{ src = "https://github.com/neovim/nvim-lspconfig" },
-	--ajout du pluggin autopairs pour ajouter automatiquement un second ' ou un second
-	{ src = 'https://github.com/windwp/nvim-autopairs' },
-	--ajout du pluggin blink pour l'autocomplétion
-	{ src = 'https://github.com/saghen/blink.lib' },
-	{ src = 'https://github.com/saghen/blink.cmp' },
-	--ajout du pluggin leap pour pouvoir jumper dans l'éditeur de texte
-	{ src = 'https://codeberg.org/andyg/leap.nvim' },
+	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin" }, -- thème
+	{ src = "https://github.com/nvim-lualine/lualine.nvim" }, -- barre d'état
+	{ src = "https://github.com/folke/snacks.nvim" }, -- picker, explorateur, lazygit
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter" }, -- parsers (Rust...)
+	{ src = "https://github.com/rachartier/tiny-inline-diagnostic.nvim" }, -- erreurs en ligne
+	{ src = "https://github.com/neovim/nvim-lspconfig" }, -- configurations LSP
+	{ src = "https://github.com/windwp/nvim-autopairs" }, -- paires automatiques
+	{ src = "https://github.com/saghen/blink.lib" },
+	{ src = "https://github.com/saghen/blink.cmp" }, -- autocomplétion
+	{ src = "https://codeberg.org/andyg/leap.nvim" }, -- sauts dans le texte
 }
 
-vim.g.mapleader = 'k'
+-- Options ------------------------------------------------------------------
 vim.cmd.colorscheme "catppuccin-nvim"
-vim.opt.showmode = false --Masque la barre par défaut de neovim
---importation du module lualine et lancement de la fonction setup
-vim.cmd("set number")
-vim.cmd("set shiftwidth=4") --nbre d'espaces d'une indentation
-vim.cmd("set tabstop=8") -- largeur d'ene indentation en caractères
+local o = vim.opt
+o.showmode = false -- lualine affiche déjà le mode
+o.number = true
+o.shiftwidth, o.softtabstop = 4, 4
+o.tabstop = 8 -- largeur d'affichage d'une tabulation
+o.expandtab, o.smartindent = true, true
+o.colorcolumn = "81"
+o.signcolumn = "yes"
+o.scrolloff = 5
+o.ignorecase, o.smartcase = true, true
+o.undofile = true
+o.clipboard = "unnamedplus" -- yy et p utilisent le presse-papiers du système
+o.splitright, o.splitbelow = true, true
+vim.o.winborder = "rounded"
+
 vim.diagnostic.config({
-	virtual_text = false,
+	virtual_text = false, -- géré par tiny-inline-diagnostic
+	severity_sort = true,
 	signs = {
 		text = {
 			[vim.diagnostic.severity.ERROR] = "●",
-			[vim.diagnostic.severity.WARN]  = "●",
-			[vim.diagnostic.severity.INFO]  = "●",
-			[vim.diagnostic.severity.HINT]  = "●",
+			[vim.diagnostic.severity.WARN] = "●",
+			[vim.diagnostic.severity.INFO] = "●",
+			[vim.diagnostic.severity.HINT] = "●",
 		},
 	},
 })
-vim.o.winborder = "rounded"
 
+-- Configuration des plugins ------------------------------------------------
 require('keywords_doc')
 require('lualine').setup()
 require('nvim-autopairs').setup {}
 require('snacks').setup({
-	picker = { enable = true }, --permet de naviguer dans des fichiers
-	explorer = { enable = true }, --arbre de fichiers de notre projet en cours qui s'affiche à
-	--gauche
-	lazygit = { enable = true}, -- chargement de lazygit : un outil permettant de manipuler git
-	-- dans Neovim 
+	picker = { enabled = true },
+	explorer = { enabled = true },
+	lazygit = { enabled = true },
 })
 require("tiny-inline-diagnostic").setup({
-	options = {
-		multilines = {
-			enabled = true,
-		},
-	},
-     -- Available: "modern", "classic", "minimal", "powerline", "ghost", "simple", "nonerdfont", "amongus"
-	preset = "ghost"
-
+	preset = "ghost",
+	options = { multilines = { enabled = true } },
 })
--- récupérer et charger blink.cmp
+
 local cmp = require('blink.cmp')
 cmp.build():pwait()
-
 cmp.setup({
-    --raccourcis de blink
 	keymap = {
-		["<CR>"] = { "accept", "fallback" }, -- entrée pour accepter une suggestion
-		["<Tab>"] = { "select_next", "fallback" },  -- tab pour descendre dans les suggestion
-		["<S-Tab>"] = { "select_prev", "fallback" }, -- shift tab pour y remonter
-		["<Esc>"] = { "cancel", "fallback" }, -- escape pour sortir
+		["<CR>"] = { "accept", "fallback" },
+		["<Tab>"] = { "select_next", "fallback" },
+		["<S-Tab>"] = { "select_prev", "fallback" },
+		["<Esc>"] = { "cancel", "fallback" },
 	},
-
-	completion = {
-		accept = {
-		    -- auto brackets pour que les brackets se ferment automatiquement
-			auto_brackets = {
-				enabled = true,
-			},
-		},
-	},
-
-	-- les sources càd les emplacements au niveau desquelles blink doit chercher
-	sources = {
-		default = {
-			"lsp",
-			"path",
-			"snippets",
-			"buffer",
-		},
-	},
+	completion = { accept = { auto_brackets = { enabled = true } } },
+	sources = { default = { "lsp", "path", "snippets", "buffer" } },
 })
 
---déclaration/activation des lsp que j'utilise
--- AJOUT : configuration de clangd (LSP pour C et C++)
+-- En-tête Epitech ----------------------------------------------------------
+local function project_name()
+    local root = vim.fs.root(0, ".git") or vim.fn.getcwd()
+    return vim.fs.basename(root)
+end
+
+local styles = {
+    c = { "/*", "** ", "*/" },
+    cpp = { "/*", "** ", "*/" },
+    make = { "##", "## ", "##" },
+    haskell = { "{-", "-- ", "-}" },
+}
+
+local function epi_header()
+    local s = styles[vim.bo.filetype]
+    if not s then
+        return vim.notify("Pas d'en-tête pour ce type de fichier")
+    end
+    local file = vim.fn.expand("%:t")
+    local lines = {
+        s[1],
+        s[2] .. "EPITECH PROJECT, " .. os.date("%Y"),
+        s[2] .. project_name(),
+        s[2] .. "File description:",
+        s[2] .. file,
+        s[3],
+        "",
+    }
+    if file:match("%.h$") or file:match("%.hpp$") then
+        local guard = file:upper():gsub("[^%w]", "_") .. "_"
+        vim.list_extend(lines, {
+            "#ifndef " .. guard,
+            "    #define " .. guard,
+            "",
+            "#endif /* !" .. guard .. " */",
+        })
+    end
+    local empty = vim.api.nvim_buf_line_count(0) == 1
+        and vim.api.nvim_get_current_line() == ""
+    vim.api.nvim_buf_set_lines(0, 0, empty and -1 or 0, false, lines)
+end
+
+vim.api.nvim_create_user_command("EpiHeader", epi_header, {})
+
+local group = vim.api.nvim_create_augroup("epitech", {})
+local function au(events, opts)
+    opts.group = group
+    vim.api.nvim_create_autocmd(events, opts)
+end
+
+vim.filetype.add({ extension = { h = "c" } })
+
+au("BufNewFile", {
+    pattern = { "*.c", "*.h", "*.cpp", "*.hpp", "*.hs", "Makefile" },
+    callback = function() vim.schedule(epi_header) end,
+})
+
+-- Coding style : espaces en fin de ligne et colonnes > 80 ------------------
+vim.api.nvim_set_hl(0, "EpiError", { bg = "#7a2e2e" })
+
+au({ "BufWinEnter", "WinEnter", "FileType" }, {
+    callback = function()
+        for _, id in ipairs(vim.w.epi_matches or {}) do
+            pcall(vim.fn.matchdelete, id)
+        end
+        vim.w.epi_matches = {}
+        if styles[vim.bo.filetype] then
+            vim.w.epi_matches = {
+                vim.fn.matchadd("EpiError", [[\s\+$]]),
+                vim.fn.matchadd("EpiError", [[\%>80v.]]),
+            }
+        end
+    end,
+})
+
+-- Coding style : longueur et nombre de fonctions en C ----------------------
+local ns = vim.api.nvim_create_namespace("epitech")
+
+local function is_static(func)
+    for child in func:iter_children() do
+        if child:type() == "storage_class_specifier"
+            and vim.treesitter.get_node_text(child, 0) == "static" then
+            return true
+        end
+    end
+    return false
+end
+
+local function check_functions(buf)
+    local ok, parser = pcall(vim.treesitter.get_parser, buf, "c")
+    if not ok or not parser then return end
+    local root = parser:parse()[1]:root()
+    local query = vim.treesitter.query.parse("c",
+        "(function_definition body: (compound_statement) @body)")
+    local diags, total, public = {}, 0, 0
+    local function add(row, msg)
+        table.insert(diags, { lnum = row, col = 0, message = msg,
+            severity = vim.diagnostic.severity.WARN, source = "epitech" })
+    end
+    for _, body in query:iter_captures(root, buf) do
+        local first, _, last = body:range()
+        local length = last - first - 1
+        total = total + 1
+        if not is_static(body:parent()) then public = public + 1 end
+        if length > 20 then
+            add(first, "Fonction de " .. length .. " lignes (max 20)")
+        end
+        if total == 11 or public == 6 then
+            add(first, "Trop de fonctions (max 10, dont 5 non static)")
+        end
+    end
+    vim.diagnostic.set(ns, buf, diags)
+end
+
+au({ "BufReadPost", "BufNewFile", "TextChanged", "InsertLeave" }, {
+    pattern = "*.c",
+    callback = function(ev)
+        vim.schedule(function()
+            if vim.api.nvim_buf_is_valid(ev.buf) then
+                vim.api.nvim_buf_call(ev.buf, function()
+                    check_functions(ev.buf)
+                end)
+            end
+        end)
+    end,
+})
+
+au("FileType", {
+	pattern = { "c", "cpp", "rust", "python", "haskell", "make" },
+	callback = function() pcall(vim.treesitter.start) end,
+})
+
+-- LSP ----------------------------------------------------------------------
 vim.lsp.config('clangd', {
 	cmd = {
 		'clangd',
-		'--background-index',   -- indexe tout le projet en arrière-plan 
-		-- (navigation plus rapide)
-		'--clang-tidy',         -- active les avertissements de clang-tidy 
-		-- (bugs, mauvais usages)
-		'--header-insertion=never', -- n'ajoute pas de #include automatiquement
+		'--background-index', -- indexe tout le projet
+		'--clang-tidy', -- avertissements supplémentaires
+		'--header-insertion=never', -- pas de #include automatique
 	},
 })
-
---déclaration/activation des lsp que j'utilise
--- AJOUT : 'clangd' dans la liste
 vim.lsp.enable({ 'rust_analyzer', 'asm_lsp', 'clangd' })
+if vim.fn.executable('pylsp') == 1 then vim.lsp.enable('pylsp') end
+if vim.fn.executable('haskell-language-server-wrapper') == 1 then
+	vim.lsp.enable('hls')
+end
 
+au("LspAttach", {
+	callback = function(ev)
+		vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf })
+	end,
+})
 
+-- Raccourcis ---------------------------------------------------------------
+local map = vim.keymap.set
 
+-- Snacks
+map("n", "<leader>ff", Snacks.picker.files, { desc = "fichiers" })
+map("n", "<leader>fg", Snacks.picker.grep, { desc = "rechercher dans le projet" })
+map("n", "<leader>fb", Snacks.picker.buffers, { desc = "buffers" })
+map("n", "<leader>fd", Snacks.picker.diagnostics, { desc = "diagnostics" })
+map("n", "<leader>fs", Snacks.picker.lsp_symbols, { desc = "symboles" })
+map("n", "<leader>fS", Snacks.picker.lsp_workspace_symbols, { desc = "symboles du projet" })
+map("n", "<leader>fm", vim.lsp.buf.format, { desc = "formater" })
+map("n", "<leader>fe", function() Snacks.explorer() end, { desc = "explorateur" })
+map("n", "<leader>lg", function() Snacks.lazygit() end, { desc = "lazygit" })
 
---ajout de raccourcis clavier à base du mapleader pour exécuter quelques actions du pluggin Snacks
+-- Leap
+map({ "n", "x", "o" }, "s", "<Plug>(leap)", { desc = "leap" })
+map("n", "S", "<Plug>(leap-from-window)", { desc = "leap autres fenêtres" })
 
-vim.keymap.set("n", "<leader>ff", Snacks.picker.files) --permet de rechercher un fichier et de 
---"sauter" dedans. Les deux fichiers(celui de départ et celui dans lequel on 
--- saute) apparaissent dans la liste des buffers
-vim.keymap.set("n", "<leader>fg", Snacks.picker.grep) --chercher les occurences d'un pattern dans
--- tous les fichiers du système et permet de sauter dans le fichier contenant l'occurence que 
--- l'on cherche
-vim.keymap.set("n", "<leader>fb", Snacks.picker.buffers) --affiche la liste des buffers (càd la 
--- liste des fichiers ouverts dans notre session actuelle) et permet de choisir celui de notre
--- choix
-vim.keymap.set("n", "<leader>fd", Snacks.picker.diagnostics) --bilan des erreurs signalées par notre
---LSP (Language Server Protocole)
-vim.keymap.set("n", "<leader>fm", vim.lsp.buf.format)
-vim.keymap.set("n", "<leader>fs", Snacks.picker.lsp_symbols)
-vim.keymap.set("n", "<leader>fe", function() Snacks.explorer() end) --explorateur de fichiers avec pleins de 
---raccourcis utilse comme a pour créer un fichier/dossier d pour le supprimer etc
-vim.keymap.set("n", "<leader>fS", Snacks.picker.lsp_workspace_symbols)
---raccourcis clavier pour leap
-vim.keymap.set({ 'n', 'x', 'o' }, 's', '<Plug>(leap)', { desc = 'Leap jump on current window' })
-vim.keymap.set('n', 'S', '<Plug>(leap-from-window)', { desc = 'Leap jump on other windows' })
+-- Epitech
+local function make(target)
+	return function()
+		vim.cmd("silent wall")
+		vim.cmd("make " .. target)
+		vim.cmd("cwindow")
+	end
+end
 
---raccourcis clavier pour lazygit
-vim.keymap.set("n", "<leader>lg", function() Snacks.lazygit() end)
-
--- Comment faire un copier coller dans neovim??
--- le copier-coller dans neovim utilise le concept du "yank" et du "put" et est souvent séparé du 
--- presse papier de l'OS
---
--- donc pour copier il faut taper (en mode normal) yy (ça copier toute la ligne sur laquelle
--- se trouve le curseur); yw sert à copier juste un mot; v (puis se déplacer avec les flèches
---  ou h, j, k et l pour sélectionner du texte) puis y pour copier la sélection personnalisée
---  Et pour coller il faut toujours en mode normal) taper p (minuscule) pour coller après le curseur
---  ou la ligne et P (majuscule) pour coller avant le curseur ou la ligne
+map("n", "<leader>m", make(""), { desc = "make" })
+map("n", "<leader>r", make("re"), { desc = "make re" })
+map("n", "<leader>c", make("fclean"), { desc = "make fclean" })
+map("n", "<leader>t", make("tests_run"), { desc = "tests unitaires" })
+map("n", "<leader>h", epi_header, { desc = "en-tête Epitech" })
+map("n", "<leader>d", vim.diagnostic.open_float, { desc = "détail du diagnostic" })
+map("n", "<Esc>", "<cmd>nohlsearch<cr>")

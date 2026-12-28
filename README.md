@@ -1,240 +1,138 @@
-# Ma configuration Neovim
+# Configuration Neovim pour Epitech
 
-Configuration personnelle de Neovim, écrite en Lua, pensée pour le **développement bas niveau** (C, C++, assembleur x86_64, Rust) et la **cybersécurité** (pwn, reverse).
-
-Elle est utilisée sur deux environnements :
-
-- **macOS** (Apple Silicon)
-- **Arch Linux** (VM x86_64)
-
-## Sommaire
-
-- [Aperçu](#aperçu)
-- [Prérequis](#prérequis)
-- [Installation](#installation)
-- [Structure du dépôt](#structure-du-dépôt)
-- [Plugins](#plugins)
-- [Serveurs de langage (LSP)](#serveurs-de-langage-lsp)
-- [Raccourcis clavier](#raccourcis-clavier)
-- [Modules optionnels](#modules-optionnels)
-- [Configuration globale de clangd](#configuration-globale-de-clangd)
-- [Problèmes connus](#problèmes-connus)
-
-## Aperçu
-
-- Thème **Catppuccin** et barre d'état **lualine**
-- Navigation dans les fichiers, recherche et explorateur avec **Snacks**
-- Coloration syntaxique avec **Treesitter**
-- Autocomplétion avec **blink.cmp**
-- Diagnostics lisibles directement dans le code avec **tiny-inline-diagnostic**
-- Déplacements rapides dans le texte avec **leap**
-- LSP prêts pour **C/C++** (clangd), **assembleur** (asm-lsp) et **Rust** (rust-analyzer)
-
-## Prérequis
-
-| Outil | Pourquoi |
-|---|---|
-| **Neovim 0.12 ou plus** | La configuration utilise `vim.pack`, qui n'existe pas dans les versions antérieures |
-| `git` | Installation des plugins |
-| Un compilateur C et `make` | Compilation de certains plugins |
-| Une chaîne Rust (`rustup`) | Compilation de blink.cmp, et installation de `rust-analyzer` et `asm-lsp` |
-| `ripgrep` | Recherche de texte dans les fichiers (`<leader>fg`) |
-| `lazygit` | Interface Git (`<leader>lg`) |
-| Une [Nerd Font](https://www.nerdfonts.com/) dans le terminal | Affichage des icônes |
-
-Vérifie ta version de Neovim avec `nvim --version`.
+Configuration en un seul fichier (`init.lua`) pour Neovim 0.12 ou plus : C, C++, Rust, assembleur, Python et Haskell, avec des aides au coding style Epitech.
 
 ## Installation
 
-### 1. Sauvegarder une éventuelle configuration existante
+Prérequis :
+
+| Outil | Utilité |
+|---|---|
+| `nvim` 0.12+, `git` | éditeur et installation des plugins |
+| `ripgrep`, `fd` | recherche de texte et de fichiers |
+| `clangd` (`clang-tools-extra` sur Fedora) | LSP C/C++ |
+| `rust-analyzer`, `asm-lsp`, `pylsp`, `haskell-language-server` | LSP, selon tes langages |
+| `lazygit` | interface git |
+| `bear` | génère `compile_commands.json` pour `clangd` |
+| `tree-sitter` (CLI), compilateur C | installation de parsers |
+| `wl-clipboard` ou `xclip` | presse-papiers système |
+| une Nerd Font | icônes |
 
 ```bash
-mv ~/.config/nvim ~/.config/nvim.bak
+cp ~/.config/nvim/init.lua ~/.config/nvim/init.lua.bak  # si un fichier existe
+mkdir -p ~/.config/nvim
+cp init.lua ~/.config/nvim/
+nvim
 ```
 
-### 2. Cloner le dépôt
+Accepte l'installation des plugins au premier lancement, puis lance `:checkhealth`.
 
-```bash
-git clone https://github.com/<ton-utilisateur>/<ton-depot>.git ~/.config/nvim
-```
+La configuration charge aussi un module personnel, `keywords_doc`, attendu dans `~/.config/nvim/lua/`. S'il est absent, Neovim affiche une erreur au démarrage.
 
-### 3. Installer les dépendances
-
-**macOS (Homebrew)**
-
-```bash
-brew install neovim ripgrep fd lazygit llvm rustup
-rustup default stable
-rustup component add rust-analyzer
-cargo install asm-lsp
-```
-
-**Arch Linux**
-
-```bash
-sudo pacman -S --needed neovim clang ripgrep fd lazygit bear gdb nasm base-devel git rustup
-rustup default stable
-rustup component add rust-analyzer
-cargo install asm-lsp
-```
-
-> Sur Arch, le paquet `clang` fournit aussi `clangd`.
-
-### 4. Premier lancement
-
-Lance `nvim`. `vim.pack` propose d'installer les plugins : accepte, puis **relance Neovim une fois** pour que tout soit chargé.
-
-## Structure du dépôt
-
-```
-nvim/
-├── init.lua                 # Configuration principale
-├── lua/
-│   ├── keywords_doc.lua     # Doc des mots-clés C/C++ avec K (optionnel)
-│   └── copilot_setup.lua    # Configuration GitHub Copilot (optionnel, désactivée)
-├── clangd/
-│   ├── config_mac.yaml      # Config globale de clangd pour macOS
-│   └── config_arch.yaml     # Config globale de clangd pour Arch Linux
-└── README.md
-```
+Pour Rust, installe le parser avec `:TSInstall rust`.
 
 ## Plugins
 
-Gérés avec le gestionnaire intégré `vim.pack`.
-
 | Plugin | Rôle |
 |---|---|
-| [catppuccin/nvim](https://github.com/catppuccin/nvim) | Thème de couleurs |
-| [lualine.nvim](https://github.com/nvim-lualine/lualine.nvim) | Barre d'état |
-| [snacks.nvim](https://github.com/folke/snacks.nvim) | Recherche de fichiers, grep, explorateur, lazygit |
-| [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) | Analyse syntaxique et coloration |
-| [tiny-inline-diagnostic.nvim](https://github.com/rachartier/tiny-inline-diagnostic.nvim) | Diagnostics affichés dans le code |
-| [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) | Configurations des serveurs de langage |
-| [nvim-autopairs](https://github.com/windwp/nvim-autopairs) | Fermeture automatique des parenthèses et guillemets |
-| [blink.cmp](https://github.com/saghen/blink.cmp) | Autocomplétion |
-| [leap.nvim](https://codeberg.org/andyg/leap.nvim) | Déplacements rapides dans le texte |
+| catppuccin | thème |
+| lualine | barre d'état |
+| snacks.nvim | recherche, explorateur, lazygit |
+| nvim-treesitter | parsers (dépôt archivé, plus maintenu) |
+| tiny-inline-diagnostic | erreurs affichées en ligne |
+| nvim-lspconfig | configurations des serveurs LSP |
+| nvim-autopairs | fermeture des parenthèses et guillemets |
+| blink.cmp (et blink.lib) | autocomplétion |
+| leap.nvim | déplacements rapides |
 
-## Serveurs de langage (LSP)
+## Raccourcis
 
-| Langage | Serveur | Installation |
-|---|---|---|
-| C / C++ | `clangd` | Paquet `clang` (Arch) ou `llvm` (Homebrew) |
-| Assembleur | `asm-lsp` | `cargo install asm-lsp` |
-| Rust | `rust-analyzer` | `rustup component add rust-analyzer` |
+La touche `<leader>` est **Espace**. Sauf mention contraire, les raccourcis s'utilisent en mode normal.
 
-Pour les projets C/C++ de plusieurs fichiers, génère un `compile_commands.json` à la racine du projet pour que clangd connaisse les options de compilation :
+### Projet Epitech
 
-```bash
-bear -- make
-```
+| Touches | Action |
+|---|---|
+| `Espace m` | `make` |
+| `Espace r` | `make re` |
+| `Espace c` | `make fclean` |
+| `Espace t` | `make tests_run` |
+| `Espace h` | insérer l'en-tête Epitech |
 
-## Raccourcis clavier
-
-La touche **leader** est `k`.
+Les commandes `make` enregistrent d'abord tous les fichiers, puis ouvrent la liste des erreurs s'il y en a. Lance Neovim à la racine du projet. Dans la liste : `Entrée` va à l'erreur, `:cnext` et `:cprev` passent d'une erreur à l'autre, `:cclose` ferme la liste.
 
 ### Recherche et navigation
 
-| Raccourci | Action |
+| Touches | Action |
 |---|---|
-| `<leader>ff` | Chercher un fichier |
-| `<leader>fg` | Chercher un texte dans tous les fichiers |
-| `<leader>fb` | Liste des buffers ouverts |
-| `<leader>fe` | Explorateur de fichiers |
-| `<leader>fs` | Symboles du fichier courant |
-| `<leader>fS` | Symboles de tout le projet |
-| `s` | Leap : sauter dans la fenêtre courante |
-| `S` | Leap : sauter dans une autre fenêtre |
+| `Espace ff` | chercher un fichier |
+| `Espace fg` | chercher du texte dans le projet |
+| `Espace fb` | liste des buffers ouverts |
+| `Espace fe` | explorateur de fichiers |
+| `s` | sauter avec leap (tape ensuite les caractères visés, puis l'étiquette) |
+| `S` | sauter vers une autre fenêtre |
+| `Espace lg` | ouvrir lazygit |
 
-### Code et LSP
+Dans l'explorateur : `a` crée (un nom finissant par `/` crée un dossier), `d` supprime, `r` renomme, `c` copie, `m` déplace.
 
-| Raccourci | Action |
+`s` et `S` remplacent les commandes Vim d'origine (`cl` et `cc` font la même chose).
+
+### Code (LSP)
+
+| Touches | Action |
 |---|---|
-| `<leader>fd` | Liste des diagnostics (erreurs et avertissements) |
-| `<leader>fm` | Formater le fichier |
-| `K` | Documentation du symbole sous le curseur |
-| `gd` | Aller à la définition |
-| `grr` | Lister les références |
-| `grn` | Renommer le symbole |
-| `gra` | Actions de code |
-
-### Git
-
-| Raccourci | Action |
-|---|---|
-| `<leader>lg` | Ouvrir lazygit |
+| `gd` | aller à la définition |
+| `K` | documentation |
+| `grn` | renommer |
+| `grr` | références |
+| `gra` | actions de code |
+| `Espace fs` | symboles du fichier |
+| `Espace fS` | symboles du projet |
+| `Espace fd` | tous les diagnostics |
+| `Espace d` | détail du diagnostic sous le curseur |
+| `[d` / `]d` | diagnostic précédent / suivant |
+| `Espace fm` | formater |
 
 ### Autocomplétion (mode insertion)
 
-| Touche | Action |
+| Touches | Action |
 |---|---|
-| `Tab` | Suggestion suivante |
-| `Shift+Tab` | Suggestion précédente |
-| `Entrée` | Accepter la suggestion |
-| `Échap` | Fermer le menu |
+| `Tab` / `Maj Tab` | suggestion suivante / précédente |
+| `Entrée` | accepter |
+| `Échap` | fermer le menu |
 
-## Modules optionnels
+### Copier, coller, divers
 
-Ces fichiers sont dans `lua/` et se chargent chacun avec **une seule ligne** à la fin de `init.lua`. Pour les désactiver, il suffit de commenter la ligne.
+| Touches | Action |
+|---|---|
+| `yy` / `yw` | copier la ligne / jusqu'au mot suivant |
+| `v` puis `y` | copier une sélection |
+| `p` / `P` | coller après / avant |
+| `Échap` | effacer le surlignage de recherche |
 
-### Doc des mots-clés C/C++
+## Fonctions Epitech
 
-```lua
-require("keywords_doc")
-```
+### En-tête
 
-`K` sur un mot-clé (`return`, `unsigned`, `static`...) affiche une fiche explicative, avec les pièges de sécurité classiques. Sur tout autre mot, `K` interroge clangd.
+Il est ajouté à la création d'un fichier `.c`, `.h`, `.cpp`, `.hpp`, `.hs` ou d'un `Makefile`. Les fichiers `.h` et `.hpp` reçoivent aussi une protection d'inclusion. La commande `:EpiHeader` (ou `Espace h`) l'insère à la main, et ne vérifie pas s'il est déjà là.
 
-Pour ajouter une fiche, ajoute une ligne `["mot"] = "description",` dans la table `docs` du fichier.
+Le nom du projet est celui du dossier contenant `.git`, sinon du dossier courant. La ligne de description contient le nom du fichier : complète-la.
 
-### GitHub Copilot (désactivé)
+### Vérifications de style
 
-```lua
--- require("copilot_setup")
-```
+- Les espaces en fin de ligne et les caractères au-delà de la colonne 80 sont surlignés (C, C++, Haskell, Makefile).
+- Dans les fichiers `.c`, un avertissement signale une fonction de plus de 20 lignes.
+- Il en signale aussi plus de 10 par fichier, ou plus de 5 non `static`.
 
-Les suggestions automatiques y sont éteintes par défaut, et Copilot est désactivé sur les fichiers assembleur. Après activation, authentifie-toi une fois avec `:Copilot auth`.
+Ces vérifications sont partielles. Utilise le vérificateur officiel avant de rendre et compare les limites avec le coding style de ta promo.
 
-## Configuration globale de clangd
+## Réglages principaux
 
-Les fichiers du dossier `clangd/` sont à copier **en dehors** du dépôt, à l'emplacement que clangd lit selon le système.
+Indentation de 4 espaces (les Makefiles gardent des tabulations), tabulations affichées sur 8 colonnes, numéros de ligne, historique d'annulation conservé, recherche sensible à la casse seulement si tu tapes une majuscule.
 
-**macOS**
+## Dépannage
 
-```bash
-mkdir -p ~/Library/Preferences/clangd
-cp ~/.config/nvim/clangd/config_mac.yaml ~/Library/Preferences/clangd/config.yaml
-```
-
-**Arch Linux**
-
-```bash
-mkdir -p ~/.config/clangd
-cp ~/.config/nvim/clangd/config_arch.yaml ~/.config/clangd/config.yaml
-```
-
-Ils activent `-Wall -Wextra` ainsi que des vérifications clang-tidy (`bugprone`, `clang-analyzer`, `cert`). Un fichier `.clangd` à la racine d'un projet reste prioritaire.
-
-## Problèmes connus
-
-### La compilation de blink.cmp échoue dans une VM émulée
-
-Sur une VM x86_64 émulée (UTM sur Apple Silicon), l'éditeur de liens `lld` utilisé par Rust peut planter (`Segmentation fault`). Pour utiliser l'éditeur de liens classique, ajoute dans `~/.cargo/config.toml` :
-
-```toml
-[target.x86_64-unknown-linux-gnu]
-rustflags = ["-C", "link-arg=-fuse-ld=bfd"]
-```
-
-Puis supprime le dossier `~/.local/share/nvim/site/pack/core/opt/blink.cmp/target` et relance Neovim.
-
-### Fausses erreurs d'inclusion dans un projet C
-
-clangd ne trouve pas `compile_commands.json`. Génère-le avec `bear -- make` à la racine du projet et ouvre Neovim depuis ce dossier.
-
-### `K` ne répond rien sur un mot-clé
-
-Sans le module `keywords_doc`, clangd ne documente pas les mots-clés du langage (`return`, `int`...). Active le module décrit plus haut.
-
-### Le leader `k` ralentit les déplacements
-
-`k` sert aussi à monter d'une ligne : Neovim attend un court instant pour savoir si c'est un raccourci. Si ça gêne, change le leader dans `init.lua` (`vim.g.mapleader`), par exemple pour `<Space>`.
+- **`clangd` ne trouve pas un include :** lance `bear -- make re` à la racine, puis redémarre Neovim.
+- **Un LSP ne démarre pas :** `:checkhealth vim.lsp`.
+- **Mettre à jour les plugins :** `:lua vim.pack.update()`, puis `:write` pour confirmer.
+- **Formatage C :** sans `.clang-format` adapté, `Espace fm` applique un style non conforme à Epitech.
