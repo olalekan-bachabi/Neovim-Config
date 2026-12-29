@@ -4,28 +4,101 @@ Configuration en un seul fichier (`init.lua`) pour Neovim 0.12 ou plus : C, C++,
 
 ## Installation
 
-Prérequis :
+Suis l'étape 1 de ton système, puis les étapes communes.
 
-| Outil | Utilité |
-|---|---|
-| `nvim` 0.12+, `git` | éditeur et installation des plugins |
-| `ripgrep`, `fd` | recherche de texte et de fichiers |
-| `clangd` (`clang-tools-extra` sur Fedora) | LSP C/C++ |
-| `rust-analyzer`, `asm-lsp`, `pylsp`, `haskell-language-server` | LSP, selon tes langages |
-| `lazygit` | interface git |
-| `bear` | génère `compile_commands.json` pour `clangd` |
-| `tree-sitter` (CLI), compilateur C | installation de parsers |
-| `wl-clipboard` ou `xclip` | presse-papiers système |
-| une Nerd Font | icônes |
+### 1a. macOS
+
+Installe [Homebrew](https://brew.sh), puis :
 
 ```bash
-cp ~/.config/nvim/init.lua ~/.config/nvim/init.lua.bak  # si un fichier existe
+xcode-select --install   # compilateur, make, git, clangd
+brew install neovim ripgrep fd lazygit bear tree-sitter-cli rustup
+brew install --cask font-jetbrains-mono-nerd-font
+rustup default stable
+echo 'export PATH="$(brew --prefix rustup)/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+Le presse-papiers fonctionne sans outil supplémentaire.
+
+### 1b. Fedora
+
+```bash
+sudo dnf install neovim git gcc make ripgrep fd-find clang clang-tools-extra bear tree-sitter-cli wl-clipboard xclip
+```
+
+Pour `lazygit`, suis les [instructions officielles](https://github.com/jesseduffield/lazygit#installation). Installe ensuite Rust (voir plus bas).
+
+### 1c. Ubuntu / Debian
+
+```bash
+sudo apt update
+sudo apt install git curl build-essential ripgrep fd-find clangd bear wl-clipboard xclip
+```
+
+Le Neovim des dépôts est souvent trop ancien : utilise l'archive officielle (voir plus bas). Pour `lazygit`, suis les [instructions officielles](https://github.com/jesseduffield/lazygit#installation). Installe ensuite Rust.
+
+### 1d. Arch Linux
+
+```bash
+sudo pacman -S --needed neovim git base-devel ripgrep fd clang lazygit bear tree-sitter-cli rustup wl-clipboard xclip
+rustup default stable
+```
+
+### Compléments Linux
+
+**Rust (Fedora, Ubuntu, Debian)**, nécessaire pour compiler `blink.cmp` :
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+```
+
+**Neovim trop ancien** (`nvim --version` inférieur à 0.12), sur une machine x86_64 :
+
+```bash
+curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
+sudo rm -rf /opt/nvim-linux-x86_64
+sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
+echo 'export PATH="/opt/nvim-linux-x86_64/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Sur ARM, remplace `x86_64` par `arm64`. Avec zsh, utilise `~/.zshrc`.
+
+**Police :** installe une [Nerd Font](https://www.nerdfonts.com) et choisis-la dans ton terminal.
+
+**Presse-papiers :** `wl-clipboard` sert sous Wayland, `xclip` sous X11.
+
+### 2. Serveurs LSP (tous systèmes)
+
+`clangd` est déjà installé à l'étape 1. Ajoute ceux dont tu as besoin :
+
+| Langage | Installation |
+|---|---|
+| Rust | `rustup component add rust-analyzer` |
+| Assembleur | `cargo install asm-lsp` |
+| Python | macOS : `brew install python-lsp-server`, Fedora : `python3-lsp-server`, Ubuntu/Debian : `python3-pylsp`, Arch : `python-lsp-server` |
+| Haskell | [GHCup](https://www.haskell.org/ghcup/), puis `ghcup install hls` |
+
+Les dossiers `~/.cargo/bin` et `~/.ghcup/bin` doivent être dans ton `PATH`.
+
+### 3. Copier la configuration (tous systèmes)
+
+Depuis le dossier qui contient le nouveau `init.lua` :
+
+```bash
 mkdir -p ~/.config/nvim
+[ -f ~/.config/nvim/init.lua ] && cp ~/.config/nvim/init.lua ~/.config/nvim/init.lua.bak
 cp init.lua ~/.config/nvim/
 nvim
 ```
 
 Accepte l'installation des plugins au premier lancement, puis lance `:checkhealth`.
+
+### Différences avec l'environnement Epitech
+
+Le rendu est évalué sous Linux, avec des versions d'outils qui peuvent différer des tiennes. Sur macOS, `gcc` est en réalité Apple Clang, et un Mac Apple Silicon est en ARM, pas en x86_64. Avant de rendre, compile et teste avec l'image Docker fournie par l'école si tu en as une.
 
 La configuration charge aussi un module personnel, `keywords_doc`, attendu dans `~/.config/nvim/lua/`. S'il est absent, Neovim affiche une erreur au démarrage.
 
@@ -114,7 +187,7 @@ Dans l'explorateur : `a` crée (un nom finissant par `/` crée un dossier), `d` 
 
 ### En-tête
 
-Il est ajouté à la création d'un fichier `.c`, `.h`, `.cpp`, `.hpp`, `.hs` ou d'un `Makefile`. Les fichiers `.h` et `.hpp` reçoivent aussi une protection d'inclusion. La commande `:EpiHeader` (ou `Espace h`) l'insère à la main, et ne vérifie pas s'il est déjà là.
+Il est ajouté à l'ouverture d'un nouveau fichier `.c`, `.h`, `.cpp`, `.hpp`, `.hs` ou d'un `Makefile`. Les fichiers `.h` et `.hpp` reçoivent aussi une protection d'inclusion. La commande `:EpiHeader` (ou `Espace h`) l'insère à la main, et ne vérifie pas s'il est déjà là.
 
 Le nom du projet est celui du dossier contenant `.git`, sinon du dossier courant. La ligne de description contient le nom du fichier : complète-la.
 
@@ -125,6 +198,70 @@ Le nom du projet est celui du dossier contenant `.git`, sinon du dossier courant
 - Il en signale aussi plus de 10 par fichier, ou plus de 5 non `static`.
 
 Ces vérifications sont partielles. Utilise le vérificateur officiel avant de rendre et compare les limites avec le coding style de ta promo.
+
+## Les fonctionnalités en détail
+
+### Trouver des fichiers et du texte
+
+`Espace ff`, `fg` et `fb` ouvrent une fenêtre de recherche : tape quelques lettres, la liste se filtre et un aperçu s'affiche.
+
+| Touches dans la fenêtre | Action |
+|---|---|
+| `Ctrl j` / `Ctrl k` | descendre / monter |
+| `Entrée` | ouvrir |
+| `Ctrl v` / `Ctrl s` | ouvrir à côté / en dessous |
+| `Échap` | quitter la saisie, puis fermer |
+
+Exemple : `Espace fg`, puis `my_putstr`, pour voir partout où la fonction apparaît.
+
+### Explorateur de fichiers
+
+| Touche | Action |
+|---|---|
+| `l` / `h` | ouvrir / refermer un dossier |
+| `a`, `d`, `r` | créer, supprimer, renommer |
+| `c`, `m` | copier, déplacer |
+| `y` puis `p` | copier puis coller un fichier |
+| `H` | afficher les fichiers cachés |
+
+Créer `src/parser.c` avec `a` crée aussi le dossier. Un fichier créé ainsi existe déjà sur le disque, donc l'en-tête n'est pas ajouté : ouvre-le puis fais `Espace h`. Avec `:e src/parser.c`, l'en-tête est ajouté automatiquement (le dossier doit exister pour enregistrer).
+
+### Buffers et fenêtres
+
+Un buffer est un fichier ouvert. `:bn` et `:bp` passent au suivant ou au précédent, `:bd` le ferme. `:vsplit` et `:split` coupent l'écran, `Ctrl w` puis `h`, `j`, `k` ou `l` change de fenêtre.
+
+### Leap
+
+Tape `s`, puis les deux premiers caractères de l'endroit visé. S'il y a plusieurs résultats, tape l'étiquette affichée. Cela marche aussi avec un opérateur : `d`, `s`, puis la cible supprime jusqu'à elle.
+
+### Autocomplétion
+
+Les suggestions viennent du LSP, des chemins de fichiers, des snippets et des mots des buffers. En plus des raccourcis ci-dessus, `Ctrl Espace` ouvre le menu et `Ctrl e` le ferme. Accepter une fonction peut ajouter ses parenthèses, et `nvim-autopairs` ferme automatiquement `()`, `[]`, `{}` et les guillemets.
+
+### Comprendre et modifier le code
+
+- `K` affiche la signature et la documentation, et `Ctrl s` (en insertion) rappelle les paramètres.
+- `gri` mène à l'implémentation, `grt` au type, `gO` liste les symboles.
+- `grn` renomme un symbole dans le projet : enregistre ensuite avec `:wa`.
+- `gra` propose les corrections disponibles sur la ligne.
+- `gcc` commente une ligne, `gc` commente une sélection.
+
+`clangd` indexe le projet en arrière-plan et ajoute les avertissements de `clang-tidy`. Il n'insère pas d'`#include` à ta place.
+
+### Compiler et corriger
+
+1. `Espace r` recompile tout.
+2. En cas d'erreur, la liste s'ouvre : `Entrée` mène à la ligne.
+3. Corrige, puis passe à la suivante avec `:cnext`.
+4. `Espace t` lance les tests, si ton Makefile a une règle `tests_run`.
+
+### Git avec lazygit
+
+`Espace lg` l'ouvre. Dans lazygit : `Espace` ajoute ou retire un fichier du commit, `c` valide, `p` récupère (pull), `P` envoie (push), `?` affiche l'aide et `q` quitte.
+
+### Affichage
+
+Les erreurs apparaissent au bout de la ligne concernée, avec un point dans la marge. La barre du bas indique le mode, la branche git, le fichier et la position du curseur.
 
 ## Réglages principaux
 
