@@ -45,6 +45,38 @@ sudo pacman -S --needed neovim git base-devel ripgrep fd clang lazygit bear tree
 rustup default stable
 ```
 
+### 1e. Windows
+
+Deux chemins possibles.
+
+**WSL (conseillé pour Epitech).** Le rendu est évalué sous Linux : avec WSL, tu compiles avec le même `gcc` et les mêmes `Makefile` que la moulinette. Dans PowerShell :
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Redémarre, ouvre Ubuntu, puis suis l'étape 1c et les étapes communes comme sur une machine Linux.
+
+**Windows natif.** Dans PowerShell :
+
+```powershell
+winget install Neovim.Neovim
+winget install Git.Git
+winget install BurntSushi.ripgrep.MSVC
+winget install sharkdp.fd
+winget install JesseDuffield.lazygit
+winget install LLVM.LLVM
+winget install ezwinports.make
+winget install tree-sitter.tree-sitter-cli
+winget install Rustlang.Rustup
+winget install DEVCOM.JetBrainsMonoNerdFont
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+```
+
+`LLVM.LLVM` apporte `clangd`. Les outils de build de Visual Studio servent à Rust (pour compiler `blink.cmp`) et à la compilation des parsers. Ferme puis rouvre PowerShell pour que le `PATH` soit à jour, et choisis la police JetBrainsMono Nerd Font dans Windows Terminal.
+
+Le presse-papiers fonctionne sans outil supplémentaire. `bear` n'existe pas sous Windows : pour guider `clangd`, place un fichier `compile_flags.txt` à la racine du projet, avec une option par ligne (`-Iinclude`, `-Wall`, `-Wextra`).
+
 ### Compléments Linux
 
 **Rust (Fedora, Ubuntu, Debian)**, nécessaire pour compiler `blink.cmp` :
@@ -94,11 +126,24 @@ cp init.lua ~/.config/nvim/
 nvim
 ```
 
+Sous Windows natif, la configuration va dans `%LOCALAPPDATA%\nvim`. Dans PowerShell :
+
+```powershell
+$nvim = "$env:LOCALAPPDATA\nvim"
+New-Item -ItemType Directory -Force "$nvim\lua" | Out-Null
+if (Test-Path "$nvim\init.lua") { Copy-Item "$nvim\init.lua" "$nvim\init.lua.bak" }
+Copy-Item init.lua $nvim
+Copy-Item lua\keywords_doc.lua "$nvim\lua"
+nvim
+```
+
 Accepte l'installation des plugins au premier lancement, puis lance `:checkhealth`.
 
 ### Différences avec l'environnement Epitech
 
 Le rendu est évalué sous Linux, avec des versions d'outils qui peuvent différer des tiennes. Sur macOS, `gcc` est en réalité Apple Clang, et un Mac Apple Silicon est en ARM, pas en x86_64. Avant de rendre, compile et teste avec l'image Docker fournie par l'école si tu en as une.
+
+Sous Windows natif, les raccourcis `make` lancent le `make` de Windows : un `Makefile` Epitech, écrit pour `gcc` et `rm`, n'y passe généralement pas. Pour compiler et tester un projet de l'école, utilise WSL.
 
 La configuration charge aussi un module personnel, `keywords_doc`, attendu dans `~/.config/nvim/lua/`. S'il est absent, Neovim affiche une erreur au démarrage.
 
